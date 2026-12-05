@@ -3,6 +3,7 @@
 import puppeteer from '@cloudflare/puppeteer';
 import { runScan } from './scan.js';
 import { parseTarget, assertPublic } from './guard.js';
+export { DailyCap } from './cap.js';
 
 // Browser Run limits how fast new browsers can start. Wait and retry so a
 // second scan right after the first is slower, not an error.
@@ -17,6 +18,10 @@ async function launch(env) {
     }
   }
 }
+
+// Spending guards. Cached results never count against either.
+const DAILY_SCANS = 200;      // new browser scans per UTC day, everyone combined
+const SCAN_TIMEOUT = 45000;   // one scan may hold a browser this long at most
 
 const CACHE_VERSION = 4;
 const CACHE_SECONDS = 3600;
@@ -61,10 +66,19 @@ async function scan(request, env, ctx) {
     return Response.json({ error: e.message }, { status: 400 });
   }
 
+  // If the counter itself fails, the per-minute limits above still apply.
+  let room = true;
+  try { room = await env.CAP.get(env.CAP.idFromName('global')).take(DAILY_SCANS); } catch { /* fail open */ }
+  if (!room)
+    return Response.json({ error: "This demo has hit its scan limit for today. Sites scanned in the last hour still load, and new scans are back tomorrow." }, { status: 429 });
+
   let browser;
   try {
     browser = await launch(env);
-    const result = await runScan(browser, target);
+    const result = await Promise.race([
+      runScan(browser, target),
+      new Promise((_, no) => setTimeout(() => no(new Error('the site took too long to load')), SCAN_TIMEOUT)),
+    ]);
     const res = Response.json(result, { headers: { 'cache-control': `max-age=${CACHE_SECONDS}` } });
     // An empty read may just be a slow page: let the next try scan it again.
     if (result.text || result.heading_font) ctx.waitUntil(caches.default.put(cacheKey, res.clone()));

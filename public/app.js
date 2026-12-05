@@ -18,12 +18,13 @@ $('scan').addEventListener('submit', async e => {
   try {
     const r = await fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
     const data = await r.json().catch(() => ({ error: 'The scanner sent back something odd.' }));
+    if (r.status === 429) throw Object.assign(new Error(data.error || 'The scanner is busy. Give it a minute.'), { plain: true });
     if (!r.ok || data.error) throw new Error(data.error || 'Scan failed.');
     showSteps(STEPS.length - 1);
     render(data);
     history.replaceState(null, '', '?url=' + encodeURIComponent(url));
   } catch (err) {
-    $('error').textContent = err.message + ' Sites behind a login or a bot check can\'t be scanned.';
+    $('error').textContent = err.message + (err.plain ? '' : ' Sites behind a login or a bot check can\'t be scanned.');
     $('error').hidden = false;
   } finally {
     clearInterval(timer);
@@ -101,6 +102,11 @@ function derive(d) {
 function render(raw) {
   const d = current = derive(raw);
   $('result').hidden = false;
+  // App-style and animated sites have no regular text to measure. Say so plainly.
+  if (!raw.text && !raw.heading_font) {
+    $('error').textContent = "We couldn't find regular text or buttons on this page, so there isn't much to measure. Interactive or animated sites do this. Try a page with articles on it.";
+    $('error').hidden = false;
+  }
   $('r-title').textContent = d.title || new URL(d.source).hostname;
   $('r-platform').textContent = (d.platform !== 'Unknown' ? d.platform + ' · ' : '') + 'measured ' + new Date(d.measured_at).toLocaleString();
   $('r-source').textContent = (d.pages || [d.source]).map(u => new URL(u).pathname === '/' ? new URL(u).hostname : new URL(u).pathname).join(' + ');
