@@ -78,6 +78,12 @@ All in `public/extract.js`, which runs inside the page:
 
 - **Downloads**: `brand.md` in the skill's format, and raw JSON.
 
+## Deploys from Git
+
+The Worker is connected to this repo in the Cloudflare dashboard (Settings,
+Build), so every push to `main` builds and deploys. The `name` in
+`wrangler.toml` has to match the Worker's name in Cloudflare.
+
 ## Local development and tests
 
 ```
