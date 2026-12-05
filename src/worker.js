@@ -4,6 +4,20 @@ import puppeteer from '@cloudflare/puppeteer';
 import { runScan } from './scan.js';
 import { parseTarget, assertPublic } from './guard.js';
 
+// Browser Run limits how fast new browsers can start. Wait and retry so a
+// second scan right after the first is slower, not an error.
+const BUSY = /429|rate limit/i;
+async function launch(env) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await puppeteer.launch(env.BROWSER);
+    } catch (e) {
+      if (attempt >= 4 || !BUSY.test(String(e.message || e))) throw e;
+      await new Promise(r => setTimeout(r, 6000));
+    }
+  }
+}
+
 const CACHE_VERSION = 3;
 const CACHE_SECONDS = 3600;
 
@@ -49,13 +63,15 @@ async function scan(request, env, ctx) {
 
   let browser;
   try {
-    browser = await puppeteer.launch(env.BROWSER);
+    browser = await launch(env);
     const result = await runScan(browser, target);
     const res = Response.json(result, { headers: { 'cache-control': `max-age=${CACHE_SECONDS}` } });
     ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
     res.headers.set('x-cache', 'miss');
     return res;
   } catch (e) {
+    if (BUSY.test(String(e.message || e)))
+      return Response.json({ error: 'The scanner is busy right now. Give it a minute and try again.' }, { status: 429 });
     return Response.json({ error: "Couldn't read that page: " + String(e.message || e).slice(0, 160) }, { status: 502 });
   } finally {
     if (browser) await browser.close().catch(() => {});
