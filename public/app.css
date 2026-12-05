@@ -87,7 +87,8 @@ figcaption { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 
 .how { padding: 32px 0; border-top: 1px solid var(--line); margin-top: 24px; max-width: 620px; }
 .how h2 { font-size: 13px; font-weight: 600; margin: 0 0 12px; }
-.how p { margin: 0 0 12px; font-size: 14px; color: #444; }
+.how ul { margin: 0; padding-left: 18px; font-size: 14px; color: #444; }
+.how li { margin-bottom: 6px; }
 .bottom { font-size: 12px; padding-bottom: 40px; }
 
 /* The beehiiv-style mock. Every brand value comes in as a CSS variable. */

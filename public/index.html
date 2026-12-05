@@ -16,7 +16,7 @@
 <main class="wrap">
   <section class="intro">
     <h1>Your site's style, ready for beehiiv</h1>
-    <p class="lede">Drop in the site you're moving from. It opens in a real browser, measures the colors, fonts, corners, and logo your readers actually see, then writes a prompt for the beehiiv Agent to restyle your publication.</p>
+    <p class="lede">Paste your site's URL. It measures the colors, fonts, corners, and logo your readers actually see, then writes a prompt for the beehiiv Agent.</p>
     <form id="scan" autocomplete="off">
       <input id="url" type="text" inputmode="url" placeholder="yournewsletter.com" aria-label="Site URL" required>
       <button type="submit" id="go">Scan site</button>
@@ -75,7 +75,7 @@
       <div class="prompt-head">
         <div>
           <h3>Paste this into the beehiiv Agent</h3>
-          <p class="muted">Open your publication in beehiiv, open the Agent, and paste. Website changes save to your draft site. For email settings, the Agent shows you current and proposed side by side and waits for your OK.</p>
+          <p class="muted">Open the Agent in beehiiv and paste. Website changes save to your draft site, and the Agent asks before saving email settings.</p>
         </div>
         <div class="actions">
           <button id="copy" class="primary">Copy prompt</button>
@@ -92,10 +92,13 @@
 
   <section class="how">
     <h2>How it works</h2>
-    <p>Every value comes from what renders on screen, like visible text, working buttons, and real backgrounds. CSS variables and the body tag often disagree with what readers see, so they're ignored. Pop-ups and cookie walls get closed first.</p>
-    <p>Licensed and system fonts get called out with a free substitute. Low contrast gets flagged but kept, since it's your brand. If something isn't on the page, it says not found instead of guessing.</p>
-    <p>Website changes land on your draft site. Email settings apply to future posts right away, so the prompt tells the Agent to show you before and after and wait for your OK. Publishing is still your call.</p>
+    <ul>
+      <li>A real browser opens your site, closes pop-ups, and measures what's on screen. It doesn't trust CSS variables.</li>
+      <li>Fonts beehiiv may not have get a free substitute. Anything missing says not found instead of a guess.</li>
+      <li>Website changes land as drafts, and publishing is your call.</li>
+    </ul>
   </section>
+
 </main>
 
 <footer class="wrap bottom muted">
