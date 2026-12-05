@@ -18,7 +18,7 @@ async function launch(env) {
   }
 }
 
-const CACHE_VERSION = 3;
+const CACHE_VERSION = 4;
 const CACHE_SECONDS = 3600;
 
 export default {
@@ -66,7 +66,8 @@ async function scan(request, env, ctx) {
     browser = await launch(env);
     const result = await runScan(browser, target);
     const res = Response.json(result, { headers: { 'cache-control': `max-age=${CACHE_SECONDS}` } });
-    ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
+    // An empty read may just be a slow page: let the next try scan it again.
+    if (result.text || result.heading_font) ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
     res.headers.set('x-cache', 'miss');
     return res;
   } catch (e) {
