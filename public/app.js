@@ -126,7 +126,8 @@ function render(raw) {
 
   // Notes come from the final values, so a later page never has to un-say them.
   const checks = [];
-  if (d.textOnBg) checks.push([d.textOnBg >= 4.5 ? 'ok' : 'warn', `Text on background: ${d.textOnBg}:1 ${d.textOnBg >= 4.5 ? 'passes' : 'is below'} WCAG AA (4.5)`]);
+  if (d.textOnBg && d.textOnBg < 2) checks.push(['warn', `Text and background came back almost the same (${d.textOnBg}:1). That\'s probably a misread, so check both before you paste.`]);
+  else if (d.textOnBg) checks.push([d.textOnBg >= 4.5 ? 'ok' : 'warn', `Text on background: ${d.textOnBg}:1 ${d.textOnBg >= 4.5 ? 'passes' : 'is below'} WCAG AA (4.5)`]);
   if (d.textOnPrimary) checks.push([d.textOnPrimary >= 4.5 ? 'ok' : 'warn', `Text on primary: ${d.textOnPrimary}:1 ${d.textOnPrimary >= 4.5 ? 'passes WCAG AA' : 'is below WCAG AA. Kept as measured, so it\'s your call to change it.'}`]);
   for (const [k, s] of Object.entries(d.fonts)) if (s.sub) checks.push(['warn', `${k[0].toUpperCase() + k.slice(1)} font: ${s.name} needs a substitute or upload in beehiiv.`]);
   if (!d.primary) checks.push(['info', 'No filled buttons on the site, so primary is set to none on site.']);
@@ -189,7 +190,7 @@ function promptText(d) {
     `body_font ${body.name}`,
     `button_font ${button.name}`,
     '',
-    "Email (a post template I'll use from now on):",
+    "Email, suggested from my site's look (a post template I'll use from now on):",
     `paragraph_font_family ${emailFont(body)}, paragraph_color ${v(d.text)}`,
     `h1 to h6 font family ${emailFont(heading)}, color ${v(d.text)}`,
     `inline_link_color ${d.link || d.primary || v(d.text)}`,
@@ -204,6 +205,7 @@ function promptText(d) {
       : s.system ? `${s.name} is a system font that looks different on each device. Use ${s.use} instead.`
       : `${s.name} is a licensed font that may not be in beehiiv. Use ${s.use} unless I upload ${s.name} as a custom font.`);
   }
+  if (d.textOnBg && d.textOnBg < 2) notes.push(`Text and background measured almost the same (${d.textOnBg}:1), which is probably a misread. Ask me for the right text and background colors before saving.`);
   if (d.textOnPrimary && d.textOnPrimary < 4.5) notes.push(`Text on primary is ${d.textOnPrimary}:1, below WCAG AA. Keep it, but flag it.`);
   if (notes.length) L.push('', ...notes);
   L.push('', "I'll upload my logo myself. Tell me where.");
