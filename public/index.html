@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bring your brand to beehiiv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="mark"></span> <b>Bring your brand</b> <span class="muted">to beehiiv</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Your site's look, ready for the beehiiv Agent.</h1>
+    <p class="lede">Paste the site you're moving from. We open it in a real browser, measure the colors, fonts, corners and logo people actually see, and write a prompt you paste into the beehiiv Agent to restyle your publication.</p>
+    <form id="scan" autocomplete="off">
+      <input id="url" type="text" inputmode="url" placeholder="yournewsletter.com" aria-label="Site URL" required>
+      <button type="submit" id="go">Scan site</button>
+    </form>
+    <p class="fine">Reads public pages only. Nothing is saved. <a href="#bookmarklet">Site behind a login? Use the bookmarklet.</a></p>
+  </section>
+
+  <section id="status" class="status" hidden>
+    <div class="spinner"></div>
+    <ol id="steps"></ol>
+  </section>
+
+  <section id="error" class="error" hidden></section>
+
+  <section id="result" hidden>
+    <div class="result-head">
+      <div class="who">
+        <img id="r-logo" alt="">
+        <div>
+          <div class="eyebrow" id="r-platform"></div>
+          <h2 id="r-title"></h2>
+          <a id="r-source" target="_blank" rel="noopener"></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare">
+      <figure>
+        <figcaption>Your site today</figcaption>
+        <div class="shot"><img id="r-shot" alt="Screenshot of the scanned site"></div>
+      </figure>
+      <figure>
+        <figcaption>Your beehiiv publication with these values <span class="muted">(preview)</span></figcaption>
+        <div id="mock" class="mock"></div>
+      </figure>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Colors</h3>
+        <div id="swatches" class="swatches"></div>
+      </div>
+      <div class="card">
+        <h3>Fonts</h3>
+        <div id="fonts"></div>
+        <h3 class="mt">Shape</h3>
+        <div id="shape"></div>
+      </div>
+      <div class="card" id="checks-card">
+        <h3>Checks</h3>
+        <ul id="checks" class="checks"></ul>
+      </div>
+    </div>
+
+    <div class="card prompt-card">
+      <div class="prompt-head">
+        <div>
+          <h3>Paste this into the beehiiv Agent</h3>
+          <p class="muted">Open your publication in beehiiv, open the Agent, paste. It shows current versus proposed before saving, and saves as drafts.</p>
+        </div>
+        <div class="actions">
+          <label class="toggle"><input type="checkbox" id="opt-voice" checked> Brand voice</label>
+          <label class="toggle"><input type="checkbox" id="opt-footer" checked> Footer and socials</label>
+          <button id="copy" class="primary">Copy prompt</button>
+        </div>
+      </div>
+      <pre id="prompt" class="prompt"></pre>
+      <div class="foot-actions">
+        <a href="https://app.beehiiv.com" target="_blank" rel="noopener">Open beehiiv ↗</a>
+        <button id="dl-brand" class="link">Download brand.md</button>
+        <button id="dl-json" class="link">Download raw JSON</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="how">
+    <div>
+      <h3>Measured, not guessed</h3>
+      <p>Values come from what renders on screen: visible text, enabled buttons, real backgrounds. Not CSS variables or the body tag, which often disagree with what readers see. Pop-ups and consent walls are skipped.</p>
+    </div>
+    <div>
+      <h3>Honest about gaps</h3>
+      <p>Licensed and system fonts are named as such, with a suggested substitute. Low contrast is flagged and kept: it's your brand. Missing values say "not found" instead of a plausible guess.</p>
+    </div>
+    <div>
+      <h3>Drafts only</h3>
+      <p>The prompt asks the beehiiv Agent for a side-by-side before it saves, and to save as drafts. Publishing stays your call.</p>
+    </div>
+  </section>
+
+  <section id="bookmarklet" class="card bm">
+    <h3>Bookmarklet: scan from your own browser</h3>
+    <p class="muted">For sites behind a login or a wall. Drag this to your bookmarks bar, open your site, close any pop-ups, then click it.</p>
+    <a id="bm-link" class="bm-link" href="#">Bring my brand</a>
+  </section>
+</main>
+
+<footer class="wrap bottom muted">
+  A demo by Ryan Robinson. Not affiliated with beehiiv. Companion to the <code>bring-your-brand</code> agent skill.
+</footer>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

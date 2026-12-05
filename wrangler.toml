@@ -1,0 +1,25 @@
+name = "brand-scanner"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+# page.evaluate() serialises extractBrand; esbuild name helpers would break it.
+keep_names = false
+
+# The page, the extractor and the bookmarklet are static files.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Cloudflare Browser Run (formerly Browser Rendering): headless Chrome.
+# Free plan: 10 browser-minutes a day, enough for roughly 40-60 scans.
+[browser]
+binding = "BROWSER"
+
+# 5 scans per minute per visitor IP.
+[[ratelimits]]
+name = "SCAN_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
