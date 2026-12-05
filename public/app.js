@@ -166,38 +166,38 @@ function renderMock(d) {
 }
 
 // The prompt follows PROMPT-TEMPLATE.md: beehiiv's own website theme slot
-// names, a separate email section, and an OK before live email changes.
-const emailFont = s => (s.webSafe ? s.name : `${s.name}, or the closest email-safe font (such as ${s.email})`);
+// keys (save_site_theme), a per-template email section, and an OK before saving.
+const emailFont = s => (s.webSafe ? s.name : `${s.name} (fallback ${s.email})`);
 
 function promptText(d) {
   const v = x => x || 'not found';
   const { heading, body, button } = d.fonts;
   const primary = d.primary || 'none on my site (no filled buttons). Suggest one from these colors and tell me why';
-  const radius = d.radius_px == null ? 'not found, keep the current setting' : d.radius_px >= 999 ? '999px (fully rounded, use the maximum)' : d.radius_px + 'px';
+  const px = d.radius_px == null ? null : Math.min(d.radius_px, 999) + 'px';
+  const radius = px ? (d.radius_px >= 999 ? '999px (fully rounded, use the maximum)' : px) : 'not found, keep the current setting';
   const L = [
-    `Restyle my publication to match my brand. These values were measured from my current site (${d.source}) on ${d.measured_at.slice(0, 10)}.`,
+    `Restyle my publication to match my brand. Values measured from my current site (${d.source}) on ${d.measured_at.slice(0, 10)}.`,
     '',
-    "Website theme (save to the draft site, don't publish)",
-    `- Background: ${v(d.background)}`,
-    `- Text on background: ${v(d.text)}`,
-    `- Primary: ${primary}`,
-    `- Text on primary: ${v(d.text_on_primary)}`,
-    `- Border: ${v(d.border)}`,
-    `- Border radius: ${radius}`,
-    `- Heading font: ${heading.name}`,
-    `- Body font: ${body.name}`,
-    `- Button font: ${button.name}`,
+    'Website theme (save_site_theme):',
+    `background_color ${v(d.background)}`,
+    `text_on_background_color ${v(d.text)}`,
+    `primary_color ${primary}`,
+    `text_on_primary_color ${v(d.text_on_primary)}`,
+    `secondary_color ${d.accent || d.primary || v(d.text)}`,
+    `border_color ${v(d.border)}`,
+    `border_radius ${radius}`,
+    `header_font ${heading.name}`,
+    `body_font ${body.name}`,
+    `button_font ${button.name}`,
     '',
-    'Post theme, post template theme and footer (email)',
-    `- Main color: ${d.primary || v(d.text)}`,
-    `- Accent color: ${d.accent || d.primary || v(d.text)}`,
-    `- Link color: ${d.link || d.primary || v(d.text)}`,
-    `- Background: ${v(d.background)}`,
-    `- Text: ${v(d.text)}`,
-    `- Heading font: ${emailFont(heading)}`,
-    `- Body font: ${emailFont(body)}`,
+    "Email (a post template I'll use from now on):",
+    `paragraph_font_family ${emailFont(body)}, paragraph_color ${v(d.text)}`,
+    `h1 to h6 font family ${emailFont(heading)}, color ${v(d.text)}`,
+    `inline_link_color ${d.link || d.primary || v(d.text)}`,
+    `button_background_color ${d.primary || v(d.text)}, button_text_color ${d.text_on_primary || v(d.background)}, button_border_radius ${px || 'keep the current setting'}`,
+    `background_color ${v(d.background)}`,
     '',
-    'These email settings change future posts right away, so show me current versus proposed for each and wait for my OK before saving.',
+    "Show me current versus proposed before saving, and don't publish anything.",
   ];
   const notes = [];
   for (const s of new Map([heading, body, button].filter(s => s.sub).map(s => [s.name, s])).values()) {
@@ -205,7 +205,7 @@ function promptText(d) {
       : s.system ? `${s.name} is a system font that looks different on each device. Use ${s.use} instead.`
       : `${s.name} is a licensed font that may not be in beehiiv. Use ${s.use} unless I upload ${s.name} as a custom font.`);
   }
-  if (d.textOnPrimary && d.textOnPrimary < 4.5) notes.push(`Text on primary is ${d.textOnPrimary}:1, below WCAG AA. Keep it, but point it out.`);
+  if (d.textOnPrimary && d.textOnPrimary < 4.5) notes.push(`Text on primary is ${d.textOnPrimary}:1, below WCAG AA. Keep it, but flag it.`);
   if (notes.length) L.push('', ...notes);
   L.push('', "I'll upload my logo myself. Tell me where.");
   return L.join('\n');

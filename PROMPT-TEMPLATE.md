@@ -1,54 +1,47 @@
 # Recommended beehiiv Agent prompt (brand only)
 
-Research 5 Dec 2026. Brand only, no voice section (Ryan's call).
+Updated 5 Dec 2026 from the live beehiiv MCP schemas, read-only, on Ryan's test publication (advanced builder site). Replaces the earlier help-doc version: the website theme does have an accent slot (`secondary_color`).
 
-## What beehiiv actually has
+## What the MCP writes
 
-Website theme (Advanced builder > Settings > Themes > Edit Theme). Source: beehiiv help articles 29730433807767 and 39642263350935.
-- Colors: Background, Text on background, Primary, Text on primary, Border
-- Border radius: one slider (a single px value)
-- Fonts: Heading, Body, Button (Google Fonts plus uploaded custom fonts)
-- No Accent or Link slot. Web post link and text color live in the Post content block and inherit from the theme.
-- MCP: `save_site_theme` saves to the draft site; nothing goes live until published.
+| Target | Tool | Keys that matter | Lands as |
+| --- | --- | --- | --- |
+| Website theme | `save_site_theme` (`theme_data`, partial) | `background_color`, `text_on_background_color`, `primary_color`, `text_on_primary_color`, `secondary_color` (accent), `text_on_secondary_color`, `border_color`, `border_radius` ("6px"), `border_style` (round/square/circle), `header_font`, `body_font`, `button_font` | Draft on website/code sites. On advanced sites it carries into draft pages and globals, with an undo snapshot |
+| Email look | `save_post_template_theme` (one template) or `save_post_theme` (one post) | `paragraph_font_family`, `paragraph_color`, `h1..h6_font_family`, `h1..h6_font_color`, `inline_link_color`, `button_background_color`, `button_text_color`, `button_border_radius`, `background_color`, `content_background_color`, `footer_*` | No MCP tool writes the publication-wide default post theme |
+| Email footer copy | `save_post_footer` | HTML body, `active` | Publication-wide |
+| Logo and favicon | `save_publication_settings` > `general_info.logo_url` | public image URL | Live |
+| Brand memory for beehiiv's Agent | `save_skill` | markdown up to 10,000 chars, private or workspace | Loaded by beehiiv's Agent when relevant |
+| Pages in the brand | `derive_brand_spec` then `build_site_page` | brand spec from the theme | Draft |
 
-Email (post theme, post template theme, footer). Source: help article 38837333313559 and beehiiv/agents brand-newsletter skill.
-- Separate from the website theme. Fonts come from an email-safe set (Style > Basic > Typography), so Google or licensed web fonts need an email fallback.
-- brand-newsletter asks for main, accent and link colours plus body font.
-- MCP: `save_post_theme`, `save_post_template_theme`, `save_post_footer`. These are live settings, not drafts.
+Email fonts on the test publication are Inter and Instrument Sans, so web fonts are accepted in post themes. Email clients still fall back, so name a fallback.
 
-beehiiv's Agent cannot open outside URLs, so a logo URL in the prompt does nothing. The AI chat builder does accept screenshots.
-
-## Template
+## Template (paste into the beehiiv Agent)
 
 ```
-Restyle my publication to match my brand. These values were measured from my current site ({source}) on {date}.
+Restyle my publication to match my brand. Values measured from my current site ({source}) on {date}.
 
-Website theme (save to the draft site, don't publish)
-- Background: {background}
-- Text on background: {text}
-- Primary: {primary}
-- Text on primary: {text_on_primary}
-- Border: {border}
-- Border radius: {radius_px}px
-- Heading font: {heading_font}
-- Body font: {body_font}
-- Button font: {button_font}
+Website theme (save_site_theme):
+background_color {background}
+text_on_background_color {text}
+primary_color {primary}
+text_on_primary_color {text_on_primary}
+secondary_color {accent or primary}
+border_color {border}
+border_radius {radius}px
+header_font {heading_font}
+body_font {body_font}
+button_font {button_font}
 
-Post theme, post template theme and footer (email)
-- Main color: {primary}
-- Accent color: {accent or primary}
-- Link color: {link}
-- Background: {background}
-- Text: {text}
-- Heading font: {heading_font}, or the closest email-safe font
-- Body font: {body_font}, or the closest email-safe font
+Email (a post template I'll use from now on):
+paragraph_font_family {body_font}, paragraph_color {text}
+h1 to h6 font family {heading_font}, color {text}
+inline_link_color {link}
+button_background_color {primary}, button_text_color {text_on_primary}, button_border_radius {radius}
+background_color {background}
 
-These email settings change future posts right away, so show me current versus proposed for each and wait for my OK before saving.
-
-{only if needed} {font} is a licensed font that may not be in beehiiv. Use {substitute} unless I upload {font} as a custom font.
-{only if needed} Text on primary is {ratio}:1, below WCAG AA. Keep it, but point it out.
-
-I'll upload my logo myself. Tell me where.
+Show me current versus proposed before saving, and don't publish anything.
+{only if needed} {font} is licensed and may not be in beehiiv. Use {substitute} unless I upload it.
+{only if needed} Text on primary is {ratio}:1, below WCAG AA. Keep it, but flag it.
 ```
 
-About 25 lines. Every website line uses beehiiv's own slot name, so the Agent can map it one to one.
+Brand only. No voice section (Ryan's call).

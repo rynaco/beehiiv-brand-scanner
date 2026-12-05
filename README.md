@@ -5,11 +5,11 @@ headless browser measures the colors, fonts, border radius, and logo
 readers actually see. The page shows a beehiiv-style preview and writes a
 prompt you paste into the beehiiv Agent.
 
-The prompt uses beehiiv's own website theme slot names, so changes land on
-the draft site. Email settings (post theme, template, and footer) get their
-own section, where the Agent shows current and proposed values and waits
-for an OK. It pairs with the `bring-your-brand` skill and follows the same
-rules and `brand.md` format.
+The prompt uses the exact keys of beehiiv's `save_site_theme` tool, so
+changes land on the draft site. Email is styled per post template, so the
+prompt asks for one template you'll use going forward, and the Agent shows
+current and proposed values before saving. It pairs with the
+`bring-your-brand` skill and follows the same rules and `brand.md` format.
 
 There are no AI calls and no API keys. The beehiiv Agent does the thinking
 on the other end, so the only thing to abuse is browser time.
