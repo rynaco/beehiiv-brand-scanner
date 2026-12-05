@@ -81,7 +81,17 @@ export function extractBrand() {
   const loaded = new Set();
   document.fonts.forEach(f => { if (f.status === 'loaded') loaded.add(f.family.replace(/["']/g, '').trim().toLowerCase()); });
   const sheets = [...document.querySelectorAll('link[rel~="stylesheet"][href], style')].map(l => l.href || l.textContent.slice(0, 4000)).join(' ').toLowerCase();
+  // Self-hosted copies of Google fonts carry build suffixes ("Instrument Sans
+  // Variable", "__Inter_d65c78", "Inter Fallback"). Strip them, then match the
+  // plain name against well-known Google families.
+  const GOOGLE = /^(inter|inter tight|instrument sans|instrument serif|roboto( (mono|slab|serif|condensed|flex))?|open sans|lato|montserrat|poppins|oswald|raleway|nunito( sans)?|merriweather( sans)?|playfair display|source (sans|serif|code) (3|4|pro)|pt (sans|serif|mono)|noto (sans|serif)( display)?|work sans|dm (sans|serif display|serif text|mono)|manrope|rubik|karla|lora|libre (baskerville|franklin|caslon text)|eb garamond|cormorant( garamond)?|crimson (text|pro)|space (grotesk|mono)|ibm plex (sans|serif|mono)|fira (sans|code|mono)|jetbrains mono|archivo( narrow| black)?|barlow( condensed)?|bebas neue|anton|outfit|plus jakarta sans|figtree|sora|lexend|urbanist|mulish|quicksand|josefin sans|cabin|bitter|spectral|newsreader|fraunces|literata|alegreya( sans)?|zilla slab|public sans|red hat (display|text)|be vietnam pro|onest|geist( mono)?|bricolage grotesque|schibsted grotesk|hanken grotesk|albert sans|epilogue|syne|unbounded|chivo|overpass|ubuntu|inconsolata|domine|vollkorn|gelasio|young serif|abril fatface)$/i;
+  function cleanName(fam) {
+    let n = fam.replace(/^__/, '').replace(/_[0-9a-f]{5,}$/i, '').replace(/_/g, ' ').trim(), prev;
+    do { prev = n; n = n.replace(/\s+(variable|var|vf|fallback|web|webfont)$/i, '').trim(); } while (n !== prev && n);
+    return n || fam;
+  }
   function fontSource(fam) {
+    if (GOOGLE.test(fam)) return 'google';
     if (/fonts\.googleapis\.com|fonts\.bunny\.net/.test(sheets) && sheets.includes('family=' + fam.toLowerCase().replace(/\s+/g, '+'))) return 'google';
     return /typekit\.net/.test(sheets) ? 'adobe' : 'web';
   }
@@ -90,12 +100,13 @@ export function extractBrand() {
     const fams = stack.split(',').map(s => s.trim().replace(/^["']|["']$/g, ''));
     const generic = (fams.find(f => /^(serif|sans-serif|monospace)$/i.test(f)) || 'sans-serif').toLowerCase();
     const named = fams.find(f => loaded.has(f.toLowerCase()));
-    if (named) return { name: named, kind: fontSource(named), generic };
+    if (named) return { name: cleanName(named), kind: fontSource(cleanName(named)), generic };
     const first = fams.find(f => !GENERIC.test(f));
     if (!first) return { name: 'System UI', kind: 'system', generic };
     if (SYSTEM.test(first)) return { name: first, kind: 'system', generic };
     // Declared but not seen loading: may be a Google font still in flight.
-    return { name: first, kind: fontSource(first) === 'google' ? 'google' : 'unverified', generic };
+    const clean = cleanName(first);
+    return { name: clean, kind: fontSource(clean) === 'google' ? 'google' : 'unverified', generic };
   }
 
   // ---- Reading text --------------------------------------------------------
