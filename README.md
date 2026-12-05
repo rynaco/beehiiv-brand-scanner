@@ -1,15 +1,18 @@
 # Brand scanner: URL to beehiiv Agent prompt
 
-A one-page tool. Paste a site URL; a headless browser measures the colors,
-fonts, border radius and logo people actually see; the page shows a
-beehiiv-style preview and writes a prompt to paste into the beehiiv Agent.
-The prompt uses beehiiv's own website theme slot names (saved to the draft
-site), plus a separate email section (post theme, template, footer) where
-the Agent shows current versus proposed and waits for an OK. Companion to
-the `bring-your-brand` skill: same rules, same `brand.md` format.
+A one-page tool for moving your look to beehiiv. Paste a site URL and a
+headless browser measures the colors, fonts, border radius, and logo
+readers actually see. The page shows a beehiiv-style preview and writes a
+prompt you paste into the beehiiv Agent.
 
-No AI calls and no API keys: the beehiiv Agent does the thinking on the
-other end, so there is nothing to bill or abuse beyond browser time.
+The prompt uses beehiiv's own website theme slot names, so changes land on
+the draft site. Email settings (post theme, template, and footer) get their
+own section, where the Agent shows current and proposed values and waits
+for an OK. It pairs with the `bring-your-brand` skill and follows the same
+rules and `brand.md` format.
+
+There are no AI calls and no API keys. The beehiiv Agent does the thinking
+on the other end, so the only thing to abuse is browser time.
 
 ## Deploy (about 10 minutes, free plan is enough)
 

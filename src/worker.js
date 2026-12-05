@@ -35,9 +35,9 @@ async function scan(request, env, ctx) {
   // browser budget can't be drained from many addresses.
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (!(await env.SCAN_LIMITER.limit({ key: ip })).success)
-    return Response.json({ error: 'Too many scans from your network. Try again in a minute.' }, { status: 429 });
+    return Response.json({ error: 'Too many scans from your network. Give it a minute.' }, { status: 429 });
   if (!(await env.GLOBAL_LIMITER.limit({ key: 'all' })).success)
-    return Response.json({ error: 'The scanner is busy. Try again in a minute.' }, { status: 429 });
+    return Response.json({ error: 'The scanner is busy right now. Give it a minute.' }, { status: 429 });
 
   try {
     await assertPublic(target);

@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 let current = null;
 
 // ---------- Scan ----------
-const STEPS = ['Checking the address', 'Opening your site in a headless browser', 'Closing pop-ups and measuring the home page', 'Reading a post for link and body styles', 'Building your prompt'];
+const STEPS = ['Checking the address', 'Opening your site in a real browser', 'Closing pop-ups and measuring the home page', 'Reading a post for link and body styles', 'Writing your prompt'];
 
 $('scan').addEventListener('submit', async e => {
   e.preventDefault();
@@ -18,13 +18,13 @@ $('scan').addEventListener('submit', async e => {
   const timer = setInterval(() => { if (step < STEPS.length - 2) showSteps(++step); }, 3500);
   try {
     const r = await fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
-    const data = await r.json().catch(() => ({ error: 'The scanner returned something unexpected.' }));
+    const data = await r.json().catch(() => ({ error: 'The scanner sent back something odd.' }));
     if (!r.ok || data.error) throw new Error(data.error || 'Scan failed.');
     showSteps(STEPS.length - 1);
     render(data);
     history.replaceState(null, '', '?url=' + encodeURIComponent(url));
   } catch (err) {
-    $('error').textContent = err.message + ' If the site needs a login or blocks bots, try the bookmarklet below.';
+    $('error').textContent = err.message + ' If the site needs a login or blocks bots, the bookmarklet below should work.';
     $('error').hidden = false;
   } finally {
     clearInterval(timer);
@@ -128,11 +128,11 @@ function render(raw) {
   // Notes come from the final values, so a later page never has to un-say them.
   const checks = [];
   if (d.textOnBg) checks.push([d.textOnBg >= 4.5 ? 'ok' : 'warn', `Text on background: ${d.textOnBg}:1 ${d.textOnBg >= 4.5 ? 'passes' : 'is below'} WCAG AA (4.5)`]);
-  if (d.textOnPrimary) checks.push([d.textOnPrimary >= 4.5 ? 'ok' : 'warn', `Text on primary: ${d.textOnPrimary}:1 ${d.textOnPrimary >= 4.5 ? 'passes WCAG AA' : 'is below WCAG AA. Kept as measured: your call to change it.'}`]);
+  if (d.textOnPrimary) checks.push([d.textOnPrimary >= 4.5 ? 'ok' : 'warn', `Text on primary: ${d.textOnPrimary}:1 ${d.textOnPrimary >= 4.5 ? 'passes WCAG AA' : 'is below WCAG AA. Kept as measured, so it\'s your call to change it.'}`]);
   for (const [k, s] of Object.entries(d.fonts)) if (s.sub) checks.push(['warn', `${k[0].toUpperCase() + k.slice(1)} font: ${s.name} needs a substitute or upload in beehiiv.`]);
-  if (!d.primary) checks.push(['info', 'No enabled buttons with a fill: primary is "none on site".']);
-  if (!d.text) checks.push(['info', 'No reading text found: text color and body font may be missing.']);
-  if (d.read_archive) checks.push(['info', 'Home page is a welcome wall, so styles were read from /archive.']);
+  if (!d.primary) checks.push(['info', 'No filled buttons on the site, so primary is set to none on site.']);
+  if (!d.text) checks.push(['info', 'Couldn\'t find body text, so text color and body font may be missing.']);
+  if (d.read_archive) checks.push(['info', 'Home page is a welcome wall, so styles came from /archive.']);
   if (d.counts?.overlays) checks.push(['info', `${d.counts.overlays} pop-up(s) were open and were skipped.`]);
   $('checks').innerHTML = checks.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('');
 
@@ -282,7 +282,7 @@ $('swatches').addEventListener('click', e => { const s = e.target.closest('.sw')
 const bmCode = `(()=>{const r=(${extractBrand.toString()})();if(r.logo&&r.logo.url&&r.logo.url.length>20000)r.logo.url=null;` +
   `window.open(${JSON.stringify(location.origin + '/')}+'#b='+encodeURIComponent(JSON.stringify(r)),'_blank')})()`;
 $('bm-link').href = 'javascript:' + encodeURIComponent(bmCode);
-$('bm-link').addEventListener('click', e => { e.preventDefault(); alert('Drag this link to your bookmarks bar, then click it while on your site.'); });
+$('bm-link').addEventListener('click', e => { e.preventDefault(); alert('Drag this to your bookmarks bar, then click it while you\'re on your site.'); });
 
 // ---------- Entry points ----------
 if (location.hash.startsWith('#b=')) {

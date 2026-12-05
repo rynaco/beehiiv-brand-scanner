@@ -17,13 +17,13 @@
 
 <main class="wrap">
   <section class="intro">
-    <h1>Your site's look, ready for the beehiiv Agent.</h1>
-    <p class="lede">Paste the site you're moving from. We open it in a real browser, measure the colors, fonts, corners and logo people actually see, and write a prompt you paste into the beehiiv Agent to restyle your publication.</p>
+    <h1>Bring your site's look over to beehiiv.</h1>
+    <p class="lede">Drop in the site you're moving from. It opens in a real browser, measures the colors, fonts, corners, and logo your readers actually see, then writes a prompt for the beehiiv Agent to restyle your publication.</p>
     <form id="scan" autocomplete="off">
       <input id="url" type="text" inputmode="url" placeholder="yournewsletter.com" aria-label="Site URL" required>
       <button type="submit" id="go">Scan site</button>
     </form>
-    <p class="fine">Reads public pages only. Nothing is saved. <a href="#bookmarklet">Site behind a login? Use the bookmarklet.</a></p>
+    <p class="fine">Only reads public pages and doesn't save anything. <a href="#bookmarklet">Site behind a login? Use the bookmarklet.</a></p>
   </section>
 
   <section id="status" class="status" hidden>
@@ -51,7 +51,7 @@
         <div class="shot"><img id="r-shot" alt="Screenshot of the scanned site"></div>
       </figure>
       <figure>
-        <figcaption>Your beehiiv publication with these values <span class="muted">(preview)</span></figcaption>
+        <figcaption>Your beehiiv publication with this look <span class="muted">(preview)</span></figcaption>
         <div id="mock" class="mock"></div>
       </figure>
     </div>
@@ -77,7 +77,7 @@
       <div class="prompt-head">
         <div>
           <h3>Paste this into the beehiiv Agent</h3>
-          <p class="muted">Open your publication in beehiiv, open the Agent, paste. The website theme saves to your draft site; for email settings it shows current versus proposed and waits for your OK.</p>
+          <p class="muted">Open your publication in beehiiv, open the Agent, and paste. Website changes save to your draft site. For email settings, the Agent shows you current and proposed side by side and waits for your OK.</p>
         </div>
         <div class="actions">
           <button id="copy" class="primary">Copy prompt</button>
@@ -94,28 +94,28 @@
 
   <section class="how">
     <div>
-      <h3>Measured, not guessed</h3>
-      <p>Values come from what renders on screen: visible text, enabled buttons, real backgrounds. Not CSS variables or the body tag, which often disagree with what readers see. Pop-ups and consent walls are skipped.</p>
+      <h3>Measured from the page</h3>
+      <p>Every value comes from what renders on screen, like visible text, working buttons, and real backgrounds. CSS variables and the body tag often disagree with what readers see, so they're ignored. Pop-ups and cookie walls get closed first.</p>
     </div>
     <div>
-      <h3>Honest about gaps</h3>
-      <p>Licensed and system fonts are named as such, with a suggested substitute. Low contrast is flagged and kept: it's your brand. Missing values say "not found" instead of a plausible guess.</p>
+      <h3>Upfront about gaps</h3>
+      <p>Licensed and system fonts get called out with a free substitute. Low contrast gets flagged but kept, since it's your brand. If something isn't on the page, it says not found instead of guessing.</p>
     </div>
     <div>
       <h3>You stay in control</h3>
-      <p>The website theme goes to your draft site. Email settings change future posts right away, so the prompt asks the Agent to show current versus proposed and wait for your OK. Publishing stays your call.</p>
+      <p>Website changes land on your draft site. Email settings apply to future posts right away, so the prompt tells the Agent to show you before and after and wait for your OK. Publishing is still your call.</p>
     </div>
   </section>
 
   <section id="bookmarklet" class="card bm">
-    <h3>Bookmarklet: scan from your own browser</h3>
-    <p class="muted">For sites behind a login or a wall. Drag this to your bookmarks bar, open your site, close any pop-ups, then click it.</p>
+    <h3>Scan from your own browser</h3>
+    <p class="muted">Handy for sites behind a login or a paywall. Drag this bookmarklet to your bookmarks bar, open your site, close any pop-ups, and click it.</p>
     <a id="bm-link" class="bm-link" href="#">Bring my brand</a>
   </section>
 </main>
 
 <footer class="wrap bottom muted">
-  A demo by Ryan Robinson. Not affiliated with beehiiv. Companion to the <code>bring-your-brand</code> agent skill.
+  Built by Ryan Robinson as a demo. Not affiliated with beehiiv. Pairs with the <code>bring-your-brand</code> agent skill.
 </footer>
 
 <script type="module" src="/app.js"></script>
