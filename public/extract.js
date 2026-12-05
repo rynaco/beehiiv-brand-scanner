@@ -129,13 +129,18 @@ export function extractBrand() {
   let gridN = 0;
   for (let gx = 1; gx <= 5; gx++) for (let gy = 1; gy <= 5; gy++) {
     const el = document.elementFromPoint(W * gx / 6, H * gy / 6);
-    const c = el && !inOverlay(el) ? painted(el) : null;
+    // Photos and video fill the screen on many home pages; the placeholder
+    // color behind them is not the page background.
+    const media = el && el.closest('img, picture, video, canvas, iframe, figure, svg');
+    const c = el && !media && !inOverlay(el) ? painted(el) : null;
     if (c) { grid.add(c); gridN++; } // unpainted gaps say nothing about the brand
   }
   const paraBg = tally();
   for (const p of paras) paraBg.add(p.bg, p.w);
   const gridTop = grid.top();
-  const pageBg = gridTop && grid.weight(gridTop) >= gridN * 0.4 ? gridTop : (paraBg.top() || gridTop || '#ffffff');
+  let pageBg = gridTop && grid.weight(gridTop) >= gridN * 0.4 ? gridTop : (paraBg.top() || gridTop || '#ffffff');
+  // If nothing readable sits on that color, the reading background wins.
+  if (paras.length && !paraBg.weight(pageBg)) pageBg = paraBg.top();
 
   // Text and body font come from paragraphs on the page background when
   // there are any (a red promo block has white text that isn't the brand).

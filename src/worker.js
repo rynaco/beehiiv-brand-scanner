@@ -4,7 +4,7 @@ import puppeteer from '@cloudflare/puppeteer';
 import { runScan } from './scan.js';
 import { parseTarget, assertPublic } from './guard.js';
 
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
 const CACHE_SECONDS = 3600;
 
 export default {
