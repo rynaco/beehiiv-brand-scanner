@@ -75,8 +75,6 @@ All in `public/extract.js`, which runs inside the page:
 
 ## Also included
 
-- **Bookmarklet** (bottom of the page): the same extractor, run on the
-  publisher's own tab. Works behind logins and costs no browser time.
 - **Downloads**: `brand.md` in the skill's format, and raw JSON.
 
 ## Local development and tests
@@ -95,7 +93,7 @@ npm test                                  # runs every eval fixture in ../bring-
 | Path | What it is |
 | --- | --- |
 | `public/index.html`, `app.js`, `app.css` | The page |
-| `public/extract.js` | The extractor (shared by Worker and bookmarklet) |
+| `public/extract.js` | The extractor, run inside the scanned page |
 | `src/worker.js` | Worker entry: rate limit, cache, Browser Run |
 | `src/scan.js` | Scan flow: home, wall fallback, one post, merge |
 | `PROMPT-TEMPLATE.md` | Why the prompt looks the way it does |

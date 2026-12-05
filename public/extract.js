@@ -1,5 +1,5 @@
 // Brand extractor. Runs inside the page being scanned (headless browser in
-// the Worker, or the publisher's own browser via the bookmarklet).
+// the Worker).
 // It must stay self-contained: it is serialised with .toString().
 //
 // Rules learned from the real-site evals:

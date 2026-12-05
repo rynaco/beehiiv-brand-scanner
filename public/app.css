@@ -92,9 +92,6 @@ figcaption { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
 .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 32px 0; border-top: 1px solid var(--line); margin-top: 24px; }
 .how h3 { font-size: 15px; margin: 0 0 6px; }
 .how p { margin: 0; font-size: 14px; color: #4b5058; }
-.bm { margin-bottom: 40px; }
-.bm p { margin: 0 0 12px; font-size: 14px; }
-.bm-link { display: inline-block; padding: 8px 14px; border-radius: 8px; border: 1px dashed var(--accent); text-decoration: none; font-weight: 600; cursor: grab; }
 .bottom { font-size: 12px; padding-bottom: 40px; }
 
 /* The beehiiv-style mock. Every brand value comes in as a CSS variable. */

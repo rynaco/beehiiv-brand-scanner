@@ -1,4 +1,3 @@
-import { extractBrand } from './extract.js';
 
 const $ = id => document.getElementById(id);
 let current = null;
@@ -24,7 +23,7 @@ $('scan').addEventListener('submit', async e => {
     render(data);
     history.replaceState(null, '', '?url=' + encodeURIComponent(url));
   } catch (err) {
-    $('error').textContent = err.message + ' If the site needs a login or blocks bots, the bookmarklet below should work.';
+    $('error').textContent = err.message + ' Sites behind a login or a bot check can\'t be scanned.';
     $('error').hidden = false;
   } finally {
     clearInterval(timer);
@@ -107,7 +106,7 @@ function render(raw) {
   $('r-source').textContent = (d.pages || [d.source]).map(u => new URL(u).pathname === '/' ? new URL(u).hostname : new URL(u).pathname).join(' + ');
   $('r-source').href = d.source;
   $('r-logo').src = d.logo?.url || '';
-  // Bookmarklet results have no screenshot: give the preview the full width.
+  // No screenshot: give the preview the full width.
   $('r-shot').closest('figure').hidden = !d.screenshot;
   document.querySelector('.compare').classList.toggle('single', !d.screenshot);
   if (d.screenshot) $('r-shot').src = d.screenshot;
@@ -278,16 +277,6 @@ async function copy(text, el, label) {
 $('copy').addEventListener('click', e => copy($('prompt').textContent, e.target, 'Copied ✓'));
 $('swatches').addEventListener('click', e => { const s = e.target.closest('.sw'); if (s) copy(s.dataset.copy, s.querySelector('code'), 'copied'); });
 
-// ---------- Bookmarklet: same extractor, runs on the publisher's own tab ----------
-const bmCode = `(()=>{const r=(${extractBrand.toString()})();if(r.logo&&r.logo.url&&r.logo.url.length>20000)r.logo.url=null;` +
-  `window.open(${JSON.stringify(location.origin + '/')}+'#b='+encodeURIComponent(JSON.stringify(r)),'_blank')})()`;
-$('bm-link').href = 'javascript:' + encodeURIComponent(bmCode);
-$('bm-link').addEventListener('click', e => { e.preventDefault(); alert('Drag this to your bookmarks bar, then click it while you\'re on your site.'); });
-
 // ---------- Entry points ----------
-if (location.hash.startsWith('#b=')) {
-  try { const d = JSON.parse(decodeURIComponent(location.hash.slice(3))); render({ ...d, pages: [d.source] }); } catch { /* ignore bad hash */ }
-} else {
-  const u = new URLSearchParams(location.search).get('url');
-  if (u) $('url').value = u;
-}
+const preset = new URLSearchParams(location.search).get('url');
+if (preset) $('url').value = preset;
