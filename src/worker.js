@@ -2,7 +2,7 @@
 // Cloudflare Browser Run (headless Chrome), so styles are measured as rendered.
 import puppeteer from '@cloudflare/puppeteer';
 import { runScan } from './scan.js';
-import { checkTarget } from './guard.js';
+import { parseTarget, assertPublic } from './guard.js';
 
 const CACHE_SECONDS = 3600;
 
@@ -14,42 +14,48 @@ export default {
   },
 };
 
-const json = (body, status = 200, extra = {}) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...extra } });
-
 async function scan(request, env, ctx) {
-  // 1. Rate limit per visitor (Workers Rate Limiting binding, see wrangler.toml).
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  if (env.SCAN_LIMITER) {
-    const { success } = await env.SCAN_LIMITER.limit({ key: ip });
-    if (!success) return json({ error: 'Too many scans from your network. Try again in a minute.' }, 429);
-  }
-
   let target;
   try {
-    const body = await request.json();
-    target = await checkTarget(String(body.url || ''));
+    target = parseTarget(String((await request.json()).url || ''));
   } catch (e) {
-    return json({ error: e.message || 'Bad request' }, 400);
+    return Response.json({ error: e.message || 'Bad request' }, { status: 400 });
   }
 
-  // 2. Cache by URL so repeat demos don't spend browser time.
+  // Repeat scans of a URL are free: only URLs that passed every check are cached.
   const cacheKey = new Request('https://cache.local/scan?u=' + encodeURIComponent(target.href));
-  const cache = caches.default;
-  const hit = await cache.match(cacheKey);
-  if (hit) return new Response(hit.body, { headers: { 'content-type': 'application/json', 'x-cache': 'hit' } });
+  const hit = await caches.default.match(cacheKey);
+  if (hit) {
+    const res = new Response(hit.body, hit);
+    res.headers.set('x-cache', 'hit');
+    return res;
+  }
+
+  // Rate limits (wrangler.toml): per visitor, and across everyone so the
+  // browser budget can't be drained from many addresses.
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (!(await env.SCAN_LIMITER.limit({ key: ip })).success)
+    return Response.json({ error: 'Too many scans from your network. Try again in a minute.' }, { status: 429 });
+  if (!(await env.GLOBAL_LIMITER.limit({ key: 'all' })).success)
+    return Response.json({ error: 'The scanner is busy. Try again in a minute.' }, { status: 429 });
+
+  try {
+    await assertPublic(target);
+  } catch (e) {
+    return Response.json({ error: e.message }, { status: 400 });
+  }
 
   let browser;
   try {
     browser = await puppeteer.launch(env.BROWSER);
     const result = await runScan(browser, target);
-    const body = JSON.stringify(result);
-    ctx.waitUntil(cache.put(cacheKey, new Response(body, { headers: { 'cache-control': `max-age=${CACHE_SECONDS}` } })));
-    return json(result, 200, { 'x-cache': 'miss' });
+    const res = Response.json(result, { headers: { 'cache-control': `max-age=${CACHE_SECONDS}` } });
+    ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
+    res.headers.set('x-cache', 'miss');
+    return res;
   } catch (e) {
-    return json({ error: "Couldn't read that page: " + (e.message || e).toString().slice(0, 160) }, 502);
+    return Response.json({ error: "Couldn't read that page: " + String(e.message || e).slice(0, 160) }, { status: 502 });
   } finally {
     if (browser) await browser.close().catch(() => {});
   }
 }
-

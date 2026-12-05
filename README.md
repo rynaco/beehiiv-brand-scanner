@@ -1,32 +1,38 @@
 # Brand scanner: URL to beehiiv Agent prompt
 
 A one-page tool. Paste a site URL; a headless browser measures the colors,
-fonts, corner radius, logo, tagline, headlines and social links people
-actually see; the page shows a beehiiv-style preview and writes a prompt to
-paste into the beehiiv Agent (website theme, post theme, footer, drafts
-only). Companion to the `bring-your-brand` skill: same rules, same
-`brand.md` format.
+fonts, border radius and logo people actually see; the page shows a
+beehiiv-style preview and writes a prompt to paste into the beehiiv Agent.
+The prompt uses beehiiv's own website theme slot names (saved to the draft
+site), plus a separate email section (post theme, template, footer) where
+the Agent shows current versus proposed and waits for an OK. Companion to
+the `bring-your-brand` skill: same rules, same `brand.md` format.
 
-## Deploy (about 5 minutes, free plan is enough)
+No AI calls and no API keys: the beehiiv Agent does the thinking on the
+other end, so there is nothing to bill or abuse beyond browser time.
 
-1. Make a free Cloudflare account if you don't have one.
-2. In this folder:
+## Deploy (about 10 minutes, free plan is enough)
 
-   ```
-   npm install
-   npx wrangler login      # opens the browser once
-   npx wrangler deploy
-   ```
+Before you start: `rynaco.fyi` must be a zone in your Cloudflare account
+(Cloudflare runs its DNS). `wrangler.toml` already routes
+`beehiiv.rynaco.fyi` to the Worker as a custom domain; Cloudflare creates
+the DNS record and the certificate on deploy. If the domain's DNS lives
+elsewhere, delete the `routes` line and use the `workers.dev` URL instead.
 
-3. Wrangler prints the URL, like `https://brand-scanner.<you>.workers.dev`.
-   Optional: add a custom domain in the Cloudflare dashboard under
-   Workers > brand-scanner > Settings > Domains.
+```
+git clone <this repo> && cd beehiiv-brand-scanner
+npm install
+npx wrangler login      # opens the browser once
+npx wrangler deploy
+```
 
 Browser Run (formerly Browser Rendering) is on by default for Workers. The
 free plan gives 10 browser-minutes a day. A scan reads 2 or 3 pages, about
-8 to 15 seconds, so plan on 40 or more fresh scans a day. Repeat scans of the
-same URL are cached for an hour and cost nothing. Paid Workers ($5/month)
-gives 10 hours a month.
+5 to 12 seconds, so plan on 50 or more fresh scans a day. Repeat scans of
+the same URL are cached for an hour and cost nothing. When the daily
+minutes run out, scans fail with an error until the next day: no surprise
+bill on the free plan. Paid Workers ($5/month) gives 10 hours a month, then
+$0.09 an hour.
 
 ## How it protects itself
 
@@ -36,8 +42,9 @@ gives 10 hours a month.
   over DNS-over-HTTPS). Every request the headless page makes, including
   redirects, is checked again and private addresses are aborted. The
   browser itself runs on Cloudflare's network, not yours.
-- **Rate limit**: 5 scans a minute per visitor IP (Workers Rate Limiting
-  binding in `wrangler.toml`).
+- **Rate limits**: 5 scans a minute per visitor IP, and 20 a minute across
+  everyone, so the browser budget can't be drained from many addresses
+  (Workers Rate Limiting bindings in `wrangler.toml`).
 - **Cache**: one hour per URL.
 - Nothing is stored. No beehiiv login.
 
@@ -50,7 +57,8 @@ All in `public/extract.js`, which runs inside the page:
   on that background.
 - Colors come from rendered pixels, so `display-p3`, `oklch` and CSS
   variables all end as the sRGB hex you see. CSS variables are never read.
-- Primary is the fill of enabled, visible buttons. Disabled, faded and
+- Primary is the fill of enabled, visible buttons, and the border radius is
+  their corner as one px value, the way beehiiv's theme slider takes it. Disabled, faded and
   pop-up buttons are skipped, and tinted tabs that barely differ from the
   background don't count. No buttons gives "none on site", not a guess.
 - Consent and subscribe walls are closed the way a reader would, then
@@ -67,9 +75,6 @@ All in `public/extract.js`, which runs inside the page:
 - **Bookmarklet** (bottom of the page): the same extractor, run on the
   publisher's own tab. Works behind logins and costs no browser time.
 - **Downloads**: `brand.md` in the skill's format, and raw JSON.
-- **Brand voice and footer** toggles: the prompt can carry the tagline,
-  recent headlines, a writing sample, social links and the current menu,
-  and asks the Agent to summarise the voice.
 
 ## Local development and tests
 
@@ -90,6 +95,7 @@ npm test                                  # runs every eval fixture in ../bring-
 | `public/extract.js` | The extractor (shared by Worker and bookmarklet) |
 | `src/worker.js` | Worker entry: rate limit, cache, Browser Run |
 | `src/scan.js` | Scan flow: home, wall fallback, one post, merge |
+| `PROMPT-TEMPLATE.md` | Why the prompt looks the way it does |
 | `src/guard.js` | SSRF checks |
 | `dev/` | Local server and eval runner |
 | `EVALS.md` | Results on 6 real sites and 10 fixtures |
@@ -97,7 +103,8 @@ npm test                                  # runs every eval fixture in ../bring-
 ## Known gaps
 
 - Gradients and hero images have no beehiiv slot and are not carried.
-- Logos that are inline SVG need a manual upload; the prompt says so.
+- The beehiiv Agent can't open URLs, so the prompt asks where to upload the
+  logo rather than passing a link.
 - Font substitutes are a heuristic list, not a check against beehiiv's
   actual font library.
 - The "Your beehiiv publication" panel is a mock built from the values, not

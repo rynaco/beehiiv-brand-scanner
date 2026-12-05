@@ -29,7 +29,7 @@ for (const c of fs.readdirSync(evals).sort()) {
   const r = await runScan(browser, new URL(`http://127.0.0.1:${port}/`), { allowHost: () => true, postPath: post ? '/' + post : null });
   const f = x => (x ? x.name : null);
   console.log(c.padEnd(36), JSON.stringify({ bg: r.background, text: r.text, primary: r.primary, on: r.text_on_primary, link: r.link, ul: r.link_decoration,
-    accent: r.accent, head: f(r.heading_font), body: f(r.body_font), btn: f(r.button_font), radius: r.radius, logo: r.logo && r.logo.kind, pages: r.pages.map(u => new URL(u).pathname), notes: r.notes }));
+    accent: r.accents[0] ?? null, head: f(r.heading_font), body: f(r.body_font), btn: f(r.button_font), radius: r.radius_px, logo: r.logo && r.logo.kind, pages: r.pages.map(u => new URL(u).pathname), archive: r.read_archive }));
 }
 await browser.close();
 server.close();

@@ -10,10 +10,10 @@ Tiempos, not #ffffff and Spectral), link color found only on the post
 (#2047ff), Stratechery-style accent from link underlines (#faa634), and
 "none on site" for a site with no buttons.
 
-One partial: `skips-walls-and-disabled` finds the right primary (#f47c55,
-not the disabled #c56b4e) but has no body font, because the fixture's
-archive links to no post. On the real Substack site, `/archive` links to
-`/p/` posts.
+`skips-walls-and-disabled` reads the archive page (Substack welcome wall),
+finds the right primary (#f47c55, not the disabled #c56b4e) and Spectral as
+the body font. Re-run after the /simplify pass: same values, no
+regressions.
 
 ## Real sites: extractor run in a real browser, one page each
 
@@ -36,5 +36,5 @@ count as buttons, Substack `/archive` fallback, tag pages skipped when
 picking a post, WordPress detection tightened.
 
 Not yet done: the full Worker flow on Cloudflare against the 6 sites. Do it
-right after deploy: scan each URL once and compare with
-`real-site-evals/sites/*/truth.json`.
+right after deploy: scan each URL once and compare with the ground truth in
+the project's `real-site-evals/sites/*/truth.json`.

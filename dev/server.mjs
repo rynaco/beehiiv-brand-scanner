@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { runScan } from '../src/scan.js';
-import { checkTarget } from '../src/guard.js';
+import { parseTarget, assertPublic } from '../src/guard.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const port = Number(process.argv[2] || 8787);
@@ -23,7 +23,8 @@ http.createServer(async (req, res) => {
     res.setHeader('content-type', 'application/json');
     try {
       const { url } = JSON.parse(body);
-      const target = allowLocal ? new URL(/^https?:/.test(url) ? url : 'https://' + url) : await checkTarget(url);
+      const target = allowLocal ? new URL(/^https?:/.test(url) ? url : 'https://' + url) : parseTarget(url);
+      if (!allowLocal) await assertPublic(target);
       const out = await runScan(browser, target, { allowHost: () => allowLocal });
       res.end(JSON.stringify(out));
     } catch (e) { res.statusCode = 400; res.end(JSON.stringify({ error: e.message })); }

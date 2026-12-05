@@ -1,6 +1,6 @@
 [hidden] { display: none !important; }
 :root {
-  --ink: #16181d; --muted: #6b7078; --line: #e6e7ea; --bg: #fafaf9; --card: #fff;
+  --ink: #16181d; --muted: #6b7078; --line: #e6e7ea; --bg: #fafaf9;
   --accent: #0f62fe; --warn: #b45309; --bad: #b91c1c; --good: #15803d;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 }
@@ -54,9 +54,9 @@ figcaption { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
 .compare.single .mock { height: 420px; }
 
 .grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
 .card h3 { margin: 0 0 12px; font-size: 14px; }
-.mt { margin-top: 18px !important; }
+.card h3.mt { margin-top: 18px; }
 .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sw { display: flex; gap: 10px; align-items: center; cursor: pointer; border-radius: 8px; padding: 4px; }
 .sw:hover { background: #f3f4f6; }
@@ -70,7 +70,7 @@ figcaption { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
 .font-row .name { font-size: 17px; }
 .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 2px; font-weight: 500; }
 .tag.google { background: #ecfdf5; color: var(--good); }
-.tag.adobe, .tag.web, .tag.unverified { background: #fff7ed; color: var(--warn); }
+.tag.adobe, .tag.web, .tag.unverified, .tag.missing { background: #fff7ed; color: var(--warn); }
 .tag.system { background: #f1f5f9; color: #475569; }
 .sub { font-size: 12px; color: var(--muted); }
 .checks { list-style: none; margin: 0; padding: 0; font-size: 13px; }
@@ -85,7 +85,6 @@ figcaption { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
 .prompt-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
 .prompt-head p { margin: 0; font-size: 13px; }
 .actions { display: flex; gap: 14px; align-items: center; flex: none; }
-.toggle { font-size: 13px; color: var(--muted); display: flex; gap: 5px; align-items: center; }
 .prompt { font-family: var(--mono); font-size: 13px; line-height: 1.6; white-space: pre-wrap; background: #f6f7f8; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 14px 0 10px; max-height: 420px; overflow: auto; }
 .foot-actions { display: flex; gap: 18px; font-size: 13px; }
 .link { background: none; border: 0; color: var(--accent); padding: 0; text-decoration: underline; font-size: 13px; }
