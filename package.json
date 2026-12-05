@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node --check src/worker.js && node --check public/app.js",
     "dev": "node dev/server.mjs",
     "deploy": "wrangler deploy",
     "test": "node dev/test.mjs"
