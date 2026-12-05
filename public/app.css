@@ -11,8 +11,8 @@ body { margin: 0; font: 15px/1.5 var(--sans); color: var(--ink); background: #ff
 .top { border-bottom: 1px solid var(--line); }
 .top .wrap { padding-top: 14px; padding-bottom: 14px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pop); margin-right: 8px; }
-.by { font-weight: 400; font-size: 13px; color: var(--muted); text-decoration: none; }
-.by:hover { color: var(--ink); text-decoration: underline; }
+.by { font-weight: 400; font-size: 13px; color: var(--muted); }
+.by a { color: var(--ink); font-weight: 500; }
 mark { background: linear-gradient(transparent 58%, var(--pop) 58%); color: inherit; padding: 0 2px; }
 .muted { color: var(--muted); }
 a { color: inherit; text-underline-offset: 2px; }
