@@ -4,6 +4,7 @@ import puppeteer from '@cloudflare/puppeteer';
 import { runScan } from './scan.js';
 import { parseTarget, assertPublic } from './guard.js';
 
+const CACHE_VERSION = 2;
 const CACHE_SECONDS = 3600;
 
 export default {
@@ -23,7 +24,8 @@ async function scan(request, env, ctx) {
   }
 
   // Repeat scans of a URL are free: only URLs that passed every check are cached.
-  const cacheKey = new Request('https://cache.local/scan?u=' + encodeURIComponent(target.href));
+  // Bump CACHE_VERSION when the extractor changes, so old results are not served.
+  const cacheKey = new Request(`https://cache.local/scan?v=${CACHE_VERSION}&u=` + encodeURIComponent(target.href));
   const hit = await caches.default.match(cacheKey);
   if (hit) {
     const res = new Response(hit.body, hit);
