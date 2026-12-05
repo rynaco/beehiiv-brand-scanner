@@ -66,14 +66,7 @@ async function visit(page, href, blocked) {
   await page.waitForNetworkIdle({ idleTime: 400, timeout: 2500 }).catch(() => {});
   if (await dismissWalls(page)) await new Promise(r => setTimeout(r, 600));
   await page.evaluate(() => document.fonts.ready);
-  // Some sites sit behind a loading screen for a few seconds. If nothing
-  // readable is on the page yet, wait and measure again.
-  let brand = await page.evaluate(extractBrand);
-  for (let i = 0; i < 5 && !brand.text && !brand.heading_font; i++) {
-    await new Promise(r => setTimeout(r, 1500));
-    brand = await page.evaluate(extractBrand);
-  }
-  return brand;
+  return page.evaluate(extractBrand);
 }
 
 // Close consent and subscribe walls the way a reader would. True if it clicked.
